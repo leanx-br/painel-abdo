@@ -37,7 +37,7 @@ async function ga(body: object): Promise<GaLinha[]> {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(90_000),
   });
   if (!r.ok) throw new Error(`GA4 falhou (${r.status}): ${(await r.text()).slice(0, 300)}`);
   return ((await r.json()) as { rows?: GaLinha[] }).rows ?? [];
@@ -53,7 +53,7 @@ async function gsc(inicio: string, fim: string, dimensions: string[] = [], rowLi
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ startDate: inicio, endDate: fim, dimensions, rowLimit, dataState: "all" }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(90_000),
     },
   );
   if (!r.ok) throw new Error(`Search Console falhou (${r.status}): ${(await r.text()).slice(0, 300)}`);
