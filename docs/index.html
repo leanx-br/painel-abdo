@@ -156,11 +156,24 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const $ = (id) => document.getElementById(id);
 
 function delta({ atual, anterior }, menorMelhor = false) {
-  if (!anterior) return `<span class="delta">sem base de comparação</span>`;
+  if (!anterior) return `<span class="delta">ainda sem período anterior para comparar</span>`;
   const v = ((atual - anterior) / anterior) * 100;
   if (Math.abs(v) < 0.5) return `<span class="delta">→ estável</span>`;
   const subiu = v > 0, bom = menorMelhor ? !subiu : subiu;
   return `<span class="delta ${bom ? "bom" : "ruim"}">${subiu ? "▲" : "▼"} ${pct(Math.abs(v))} ${bom ? "melhor" : "pior"}</span>`;
+}
+
+// GA4 e Search Console (www) só têm dados confiáveis a partir desta data: antes dela
+// não há comparação justa, e o gráfico começa aqui com os dias sem registro valendo 0.
+const INICIO_DADOS = "2026-10-20";
+function preencher(serie, ini, fim) {
+  const mapa = new Map(serie.map((d) => [d.d, d.v])), out = [];
+  if (serie.length && serie.at(-1).d < fim) fim = serie.at(-1).d; // Search Console chega com ~2 dias de atraso: não desenhar zeros falsos no fim
+  for (let t = new Date(`${ini}T12:00:00Z`); t.toISOString().slice(0, 10) <= fim; t.setUTCDate(t.getUTCDate() + 1)) {
+    const d = t.toISOString().slice(0, 10);
+    out.push({ d, v: mapa.get(d) ?? 0 });
+  }
+  return out;
 }
 
 function kpi(rotulo, valor, par, menorMelhor) {
@@ -205,20 +218,23 @@ const NOMES_CANAL = { "Paid Other": "Anúncios", "Paid Search": "Anúncios no Go
 
 function render(pacote, dias) {
   const { periodo: p, ga, gsc } = pacote.periodos[dias];
+  const semBase = p.inicioAnterior < INICIO_DADOS;
+  const cmp = (par) => (semBase ? { ...par, anterior: 0 } : par);
+  const ini = p.inicio < INICIO_DADOS ? INICIO_DADOS : p.inicio;
   document.querySelectorAll("[data-dias]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dias === String(dias))));
-  $("meta").textContent = `Período: ${dataBR(p.inicio)} a ${dataBR(p.fim)} · comparado com ${dataBR(p.inicioAnterior)} a ${dataBR(p.fimAnterior)} · dados atualizados em ${new Date(pacote.atualizadoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" })}`;
+  $("meta").textContent = `Período: ${dataBR(ini)} a ${dataBR(p.fim)}${p.inicio < INICIO_DADOS ? " (a medição começou em 20/10/2026)" : ""} · ${semBase ? "comparação disponível quando houver um período anterior completo" : `comparado com ${dataBR(p.inicioAnterior)} a ${dataBR(p.fimAnterior)}`} · dados atualizados em ${new Date(pacote.atualizadoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" })}`;
 
   $("kpis").innerHTML = [
-    kpi("Pessoas no site", fmt.format(ga.usuarios.atual), ga.usuarios),
-    kpi("Visitas", fmt.format(ga.sessoes.atual), ga.sessoes),
-    kpi("Cliques em contato", fmt.format(ga.conversoes.atual), ga.conversoes),
-    kpi("Cliques vindos do Google", fmt.format(gsc.cliques.atual), gsc.cliques),
-    kpi("Aparições no Google", fmt.format(gsc.impressoes.atual), gsc.impressoes),
-    kpi("Posição média no Google", fmt1.format(gsc.posicao.atual), gsc.posicao, true),
-    kpi("Visitas vindas de IAs", fmt.format(ga.iaTotal.atual), ga.iaTotal),
+    kpi("Pessoas no site", fmt.format(ga.usuarios.atual), cmp(ga.usuarios)),
+    kpi("Visitas", fmt.format(ga.sessoes.atual), cmp(ga.sessoes)),
+    kpi("Cliques em contato", fmt.format(ga.conversoes.atual), cmp(ga.conversoes)),
+    kpi("Cliques vindos do Google", fmt.format(gsc.cliques.atual), cmp(gsc.cliques)),
+    kpi("Aparições no Google", fmt.format(gsc.impressoes.atual), cmp(gsc.impressoes)),
+    kpi("Posição média no Google", fmt1.format(gsc.posicao.atual), cmp(gsc.posicao), true),
+    kpi("Visitas vindas de IAs", fmt.format(ga.iaTotal.atual), cmp(ga.iaTotal)),
   ].join("");
 
-  linha($("g-cliques"), gsc.porDia.map((d) => ({ d: d.data, v: d.a })), "Cliques");
+  linha($("g-cliques"), preencher(gsc.porDia.map((d) => ({ d: d.data, v: d.a })), ini, p.fim), "Cliques");
   const tm = gsc.marca.cliques + gsc.semMarca.cliques || 1;
   $("marca").innerHTML = barras([
     { nome: "Buscam pelo nome (ABDO, sócios)", valor: gsc.marca.cliques, extra: gsc.marca.impressoes },
@@ -229,7 +245,7 @@ function render(pacote, dias) {
   $("oportunidades").innerHTML = gsc.oportunidades.length ? `<table><thead><tr><th>Busca</th><th class="n">Aparições</th><th class="n">Cliques</th><th class="n">Posição</th></tr></thead><tbody>${gsc.oportunidades.map((o) => `<tr><td>${esc(o.consulta)}</td><td class="n">${fmt.format(o.impressoes)}</td><td class="n">${fmt.format(o.cliques)}</td><td class="n">${fmt1.format(o.posicao)}${o.posicao <= 10 ? " · 1ª pág." : ""}</td></tr>`).join("")}</tbody></table>` : `<p class="vazio">Sem dados no período.</p>`;
 
   const taxaIA = ga.iaTotal.atual ? ga.ia.reduce((s, l) => s + (l.extra || 0), 0) : 0;
-  $("ia").innerHTML = `<div class="kpi" style="border:0;padding:0 0 12px;box-shadow:none;background:none"><strong>${fmt.format(ga.iaTotal.atual)}</strong>${delta(ga.iaTotal)}<span>${fmt.format(taxaIA)} cliques em contato vieram dessas visitas</span></div>`
+  $("ia").innerHTML = `<div class="kpi" style="border:0;padding:0 0 12px;box-shadow:none;background:none"><strong>${fmt.format(ga.iaTotal.atual)}</strong>${delta(cmp(ga.iaTotal))}<span>${fmt.format(taxaIA)} cliques em contato vieram dessas visitas</span></div>`
     + barras(ga.ia, (l) => `${fmt.format(l.valor)} visitas`, (l) => `${fmt.format(l.extra || 0)} contatos`);
 
   const med = pacote.ia || [];
@@ -237,7 +253,7 @@ function render(pacote, dias) {
     ? `<table><thead><tr><th>Mês</th><th>IA</th><th class="n">Citada em</th></tr></thead><tbody>${med.flatMap((m) => Object.entries(m.citado || {}).map(([ia, n]) => `<tr><td>${esc(m.mes)}</td><td>${esc(ia)}</td><td class="n">${n} de ${m.perguntas} perguntas</td></tr>`)).join("")}</tbody></table>`
     : `<p class="vazio">A primeira medição (marco zero) está sendo feita em dezembro/2026, antes da publicação dos artigos. A cada mês fazemos as mesmas perguntas ao ChatGPT, Gemini, Perplexity e Google e registramos aqui em quantas a ABDO é citada.</p>`;
 
-  linha($("g-sessoes"), ga.porDia.map((d) => ({ d: d.data, v: d.a })), "Visitas");
+  linha($("g-sessoes"), preencher(ga.porDia.map((d) => ({ d: d.data, v: d.a })), ini, p.fim), "Visitas");
   $("canais").innerHTML = barras(ga.canais.map((c) => ({ ...c, nome: NOMES_CANAL[c.nome] || c.nome })), (l) => fmt.format(l.valor), (l) => `${fmt.format(l.extra || 0)} contatos`);
   $("paginas").innerHTML = `<table><thead><tr><th>Página</th><th class="n">Visualizações</th></tr></thead><tbody>${ga.paginas.map((l) => `<tr><td>${esc(l.nome)}</td><td class="n">${fmt.format(l.valor)}</td></tr>`).join("")}</tbody></table>`;
 
