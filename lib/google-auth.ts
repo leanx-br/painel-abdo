@@ -43,6 +43,8 @@ function chavePrivada(): string {
  * expirar. Lança erro descritivo se as credenciais estiverem ausentes/ inválidas.
  */
 export async function obterTokenGoogle(escopo: string): Promise<string> {
+  // No GitHub Actions o token vem pronto da federação de identidade (sem chave guardada).
+  if (process.env.GOOGLE_ACCESS_TOKEN) return process.env.GOOGLE_ACCESS_TOKEN;
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   if (!email || !process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
     throw new Error(

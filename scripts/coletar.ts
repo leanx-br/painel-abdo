@@ -5,7 +5,8 @@ import { carregarPainel } from "../lib/dados.ts";
 import { cifrar } from "../lib/cripto.ts";
 import { DIAS_PERMITIDOS, resolverPeriodo } from "../lib/util.ts";
 
-const faltando = ["GOOGLE_SERVICE_ACCOUNT_EMAIL", "GOOGLE_SERVICE_ACCOUNT_KEY", "PAINEL_CHAVE"].filter((v) => !process.env[v]);
+const comChave = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
+const faltando = [...(process.env.GOOGLE_ACCESS_TOKEN || comChave ? [] : ["GOOGLE_ACCESS_TOKEN"]), "PAINEL_CHAVE"].filter((v) => !process.env[v]);
 if (faltando.length) {
   console.error(`Faltam variáveis: ${faltando.join(", ")}`);
   process.exit(1);
