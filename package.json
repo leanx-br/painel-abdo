@@ -1,0 +1,10 @@
+{
+  "name": "abdo-painel",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "coletar": "node scripts/coletar.ts",
+    "test": "node --test lib/*.test.ts"
+  }
+}

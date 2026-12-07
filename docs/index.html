@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ABDO Advogados · Painel de presença digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* IDV LeanX, modo claro (tokens de leanxbrasil.com.br) */
+  :root {
+    --fundo: #f3f7f5; --fundo-2: #eaf0ed; --cartao: #ffffffc7; --tinta: #0c0d0c; --tinta-2: #4b5450; --tinta-3: #7d8783;
+    --linha: #0c0d0c17; --linha-forte: #0c0d0c29; --marca: #3e6b5a; --menta: #7de8bc; --menta-2: #b4f0d6; --ambar: #a8722e;
+    --serie: #3e6b5a; --bom: #2c6a55; --ruim: #b3412e;
+    --raio: 20px; --sombra: 0 24px 60px -36px #0c0d0c4d, inset 0 1px #fff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--tinta); font: 15px/1.55 "Be Vietnam Pro", system-ui, sans-serif;
+    background: radial-gradient(60% 40% at 50% 0, #7de8bc29, #0000 70%), linear-gradient(var(--fundo) 0%, var(--fundo-2) 100%) fixed; }
+  .pagina { max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; }
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .topo img { height: 22px; filter: brightness(0); opacity: .9; }
+  .selo { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--tinta); background: #ffffffb3;
+    border: 1px solid #3e6b5a59; border-radius: 999px; padding: 6px 12px 6px 6px; box-shadow: 0 12px 24px -12px #0c0d0c33; }
+  .selo i { width: 20px; height: 20px; border-radius: 50%; background: var(--tinta); display: grid; place-items: center; }
+  .selo i::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--menta); }
+  header { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; justify-content: space-between; }
+  h1 { font-weight: 600; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.08; letter-spacing: -.02em; margin: 0; }
+  h1 small { display: block; font-size: 13px; font-weight: 500; color: var(--marca); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  .controles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #ffffffb3; border: 1px solid var(--linha); border-radius: 999px; padding: 4px; }
+  .controles button { font: inherit; font-size: 14px; font-weight: 500; border: 0; background: transparent; color: var(--tinta-2); padding: 8px 16px; border-radius: 999px; cursor: pointer; min-height: 40px; transition: background .2s, color .2s; }
+  .controles button:hover { color: var(--tinta); background: #0c0d0c0a; }
+  .controles button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  .controles #pdf { background: var(--menta); color: var(--tinta); }
+  .controles #pdf:hover { background: var(--menta-2); }
+  .controles button:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+  .meta { color: var(--tinta-3); font-size: 13px; margin: 14px 0 0; }
+  h2 { font-weight: 600; font-size: 24px; letter-spacing: -.015em; margin: 48px 0 4px; }
+  .sub { color: var(--tinta-2); margin: 0 0 18px; max-width: 760px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 8px; }
+  .kpi, .cartao { background: var(--cartao); border: 1px solid #0c0d0c12; border-radius: var(--raio); padding: 18px; box-shadow: var(--sombra); }
+  .kpi span { display: block; color: var(--tinta-2); font-size: 13px; }
+  .kpi strong { display: block; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .delta { font-size: 13px; color: var(--tinta-3); }
+  .delta.bom { color: var(--bom); } .delta.ruim { color: var(--ruim); }
+  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .cartao h3 { font-size: 14px; font-weight: 600; margin: 0 0 14px; }
+  .grafico { position: relative; }
+  .grafico svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .dica { position: absolute; pointer-events: none; background: var(--tinta); color: #fff; font-size: 12px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -115%); display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 500; color: var(--tinta-3); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--linha-forte); padding: 6px 8px; }
+  td { padding: 8px; border-bottom: 1px solid var(--linha); }
+  td.n, th.n { text-align: right; }
+  .barra { display: grid; grid-template-columns: minmax(120px, 38%) 1fr auto; gap: 10px; align-items: center; font-size: 14px; padding: 5px 0; }
+  .barra i { display: block; height: 12px; background: var(--serie); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .barra b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .vazio { color: var(--tinta-3); font-style: italic; }
+  .destaque { background: linear-gradient(160deg, #ffffff 0%, #eafaf3 100%); border-color: #3e6b5a40; }
+  footer { margin-top: 56px; color: var(--tinta-3); font-size: 12px; border-top: 1px solid var(--linha-forte); padding-top: 16px; display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; }
+  footer img { height: 14px; filter: brightness(0); opacity: .55; flex: none; margin-top: 2px; }
+  #trava { max-width: 420px; margin: 15vh auto; background: #fff; border: 1px solid var(--linha); border-radius: var(--raio); padding: 28px; box-shadow: var(--sombra); }
+  #trava img { height: 18px; filter: brightness(0); margin-bottom: 20px; }
+  #trava h1 { font-size: 24px; }
+  #trava input { width: 100%; font: inherit; padding: 12px; border: 1px solid var(--linha-forte); border-radius: 12px; margin: 10px 0 14px; }
+  #trava button { font: inherit; font-weight: 500; background: var(--tinta); color: #fff; border: 0; border-radius: 999px; padding: 10px 22px; cursor: pointer; }
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    .controles, #trava { display: none !important; }
+    .pagina { padding: 0; max-width: none; }
+    .kpi, .cartao { break-inside: avoid; box-shadow: none; background: #fff; }
+    h2 { break-after: avoid; }
+    @page { size: A4; margin: 14mm; }
+  }
+</style>
+</head>
+<body>
+<div id="trava" hidden>
+  <img src="leanx.png" alt="LeanX">
+  <h1>Painel ABDO</h1>
+  <p class="sub">Este painel é privado. Abra pelo link que você recebeu ou digite a chave de acesso.</p>
+  <form id="form-chave"><label for="chave">Chave de acesso</label><input id="chave" type="password" autocomplete="off" required><button type="submit">Abrir</button></form>
+  <p id="erro" class="delta ruim" role="alert"></p>
+</div>
+
+<main class="pagina" id="painel" hidden>
+  <div class="topo"><img src="leanx.png" alt="LeanX"><span class="selo"><i></i>Atualizado automaticamente todo dia</span></div>
+  <header>
+    <h1><small>Relatório para ABDO Advogados</small>Presença digital:<br>Google e inteligências artificiais</h1>
+    <div class="controles" role="group" aria-label="Período">
+      <button data-dias="28">28 dias</button>
+      <button data-dias="90">90 dias</button>
+      <button data-dias="365">12 meses</button>
+      <button id="pdf" type="button">Baixar PDF</button>
+    </div>
+  </header>
+  <p class="meta" id="meta"></p>
+
+  <section aria-labelledby="t-resumo">
+    <h2 id="t-resumo">Resumo do período</h2>
+    <p class="sub">Comparação com o período anterior de mesma duração.</p>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section aria-labelledby="t-google">
+    <h2 id="t-google">No Google</h2>
+    <p class="sub">Quantas vezes o site apareceu nas buscas do Google, quantas pessoas clicaram e em que posição ele aparece.</p>
+    <div class="grade">
+      <div class="cartao"><h3>Cliques vindos do Google por dia</h3><div class="grafico" id="g-cliques"></div></div>
+      <div class="cartao"><h3>Quem procura pelo nome x quem procura pelo assunto</h3><div id="marca"></div></div>
+    </div>
+    <div class="cartao" style="margin-top:12px"><h3>Buscas sem o nome do escritório em que o site já aparece (oportunidades)</h3><div id="oportunidades"></div></div>
+  </section>
+
+  <section aria-labelledby="t-ia">
+    <h2 id="t-ia">Nas inteligências artificiais</h2>
+    <p class="sub">Pessoas que chegaram ao site a partir do ChatGPT, Gemini, Perplexity e outras IAs, e se a ABDO é citada quando alguém pergunta a elas sobre advogados na região.</p>
+    <div class="grade">
+      <div class="cartao destaque"><h3>Visitas vindas de IAs</h3><div id="ia"></div></div>
+      <div class="cartao"><h3>Citações nas IAs (medição mensal)</h3><div id="ia-medicoes"></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-site">
+    <h2 id="t-site">No site</h2>
+    <p class="sub">De onde vêm as visitas e o que as pessoas leem. "Cliques em contato" são cliques no botão de WhatsApp e formulários enviados. Clique no WhatsApp não garante mensagem recebida.</p>
+    <div class="grade">
+      <div class="cartao"><h3>Visitas por dia</h3><div class="grafico" id="g-sessoes"></div></div>
+      <div class="cartao"><h3>Visitas por origem</h3><div id="canais"></div></div>
+    </div>
+    <div class="cartao" style="margin-top:12px"><h3>Páginas mais vistas</h3><div id="paginas"></div></div>
+  </section>
+
+  <footer><span id="rodape"></span><img src="leanx.png" alt="LeanX"></footer>
+</main>
+
+<script type="module">
+// Abre docs/dados.json (cifrado por scripts/coletar.ts com AES-GCM + PBKDF2 200k).
+const ITERACOES = 200000;
+const deB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function abrir(env, senha) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveKey"]);
+  const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: deB64(env.sal), iterations: ITERACOES, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(env.iv) }, k, deB64(env.dados));
+  return JSON.parse(new TextDecoder().decode(claro));
+}
+
+const fmt = new Intl.NumberFormat("pt-BR");
+const fmt1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const pct = (x) => `${fmt1.format(x)}%`;
+const dataBR = (iso) => iso.split("-").reverse().join("/");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = (id) => document.getElementById(id);
+
+function delta({ atual, anterior }, menorMelhor = false) {
+  if (!anterior) return `<span class="delta">sem base de comparação</span>`;
+  const v = ((atual - anterior) / anterior) * 100;
+  if (Math.abs(v) < 0.5) return `<span class="delta">→ estável</span>`;
+  const subiu = v > 0, bom = menorMelhor ? !subiu : subiu;
+  return `<span class="delta ${bom ? "bom" : "ruim"}">${subiu ? "▲" : "▼"} ${pct(Math.abs(v))} ${bom ? "melhor" : "pior"}</span>`;
+}
+
+function kpi(rotulo, valor, par, menorMelhor) {
+  return `<div class="kpi"><span>${rotulo}</span><strong>${valor}</strong>${delta(par, menorMelhor)}</div>`;
+}
+
+function linha(alvo, serie, rotulo) {
+  const W = 520, H = 180, P = { l: 36, r: 8, t: 8, b: 24 };
+  if (!serie.length) { alvo.innerHTML = `<p class="vazio">Sem dados no período.</p>`; return; }
+  const max = Math.max(1, ...serie.map((d) => d.v));
+  const x = (i) => P.l + (i * (W - P.l - P.r)) / Math.max(1, serie.length - 1);
+  const y = (v) => H - P.b - (v / max) * (H - P.t - P.b);
+  const pts = serie.map((d, i) => `${x(i).toFixed(1)},${y(d.v).toFixed(1)}`).join(" ");
+  const ticks = [0, max / 2, max].map((t) => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--linha)"/><text x="${P.l - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--tinta-3)">${fmt.format(Math.round(t))}</text>`).join("");
+  const rot = [0, Math.floor(serie.length / 2), serie.length - 1].map((i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--tinta-3)">${dataBR(serie[i].d).slice(0, 5)}</text>`).join("");
+  alvo.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(rotulo)} por dia">${ticks}${rot}
+    <polyline points="${pts}" fill="none" stroke="var(--serie)" stroke-width="2" stroke-linejoin="round"/>
+    <line class="mira" y1="${P.t}" y2="${H - P.b}" stroke="var(--tinta-3)" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle class="ponto" r="4" fill="var(--serie)" stroke="#fff" stroke-width="2" visibility="hidden"/>
+    <rect x="${P.l}" y="0" width="${W - P.l - P.r}" height="${H}" fill="transparent"/></svg><div class="dica"></div>`;
+  const svg = alvo.querySelector("svg"), dica = alvo.querySelector(".dica");
+  const mira = svg.querySelector(".mira"), ponto = svg.querySelector(".ponto");
+  svg.addEventListener("pointermove", (e) => {
+    const r = svg.getBoundingClientRect(), sx = ((e.clientX - r.left) / r.width) * W;
+    const i = Math.max(0, Math.min(serie.length - 1, Math.round(((sx - P.l) / (W - P.l - P.r)) * (serie.length - 1))));
+    const d = serie[i];
+    mira.setAttribute("x1", x(i)); mira.setAttribute("x2", x(i)); mira.setAttribute("visibility", "visible");
+    ponto.setAttribute("cx", x(i)); ponto.setAttribute("cy", y(d.v)); ponto.setAttribute("visibility", "visible");
+    dica.style.display = "block"; dica.style.left = `${(x(i) / W) * 100}%`; dica.style.top = `${(y(d.v) / H) * r.height}px`;
+    dica.textContent = `${dataBR(d.d)}: ${fmt.format(d.v)} ${rotulo.toLowerCase()}`;
+  });
+  svg.addEventListener("pointerleave", () => { dica.style.display = "none"; mira.setAttribute("visibility", "hidden"); ponto.setAttribute("visibility", "hidden"); });
+}
+
+function barras(linhas, valor, extra) {
+  if (!linhas.length) return `<p class="vazio">Nenhum registro no período.</p>`;
+  const max = Math.max(1, ...linhas.map((l) => l.valor));
+  return linhas.map((l) => `<div class="barra" title="${esc(l.nome)}: ${fmt.format(l.valor)}"><span>${esc(l.nome)}</span><i style="width:${(l.valor / max) * 100}%"></i><b>${valor(l)}${extra ? ` <span class="delta">${extra(l)}</span>` : ""}</b></div>`).join("");
+}
+
+const NOMES_CANAL = { "Paid Other": "Anúncios", "Paid Search": "Anúncios no Google", "Organic Search": "Busca no Google", Direct: "Direto (digitou o endereço)", Referral: "Outros sites", "Organic Social": "Redes sociais", "Organic Video": "YouTube", "AI Assistant": "Inteligências artificiais", Unassigned: "Não identificado", Email: "E-mail", "Paid Social": "Anúncios em redes sociais", Display: "Anúncios de display" };
+
+function render(pacote, dias) {
+  const { periodo: p, ga, gsc } = pacote.periodos[dias];
+  document.querySelectorAll("[data-dias]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dias === String(dias))));
+  $("meta").textContent = `Período: ${dataBR(p.inicio)} a ${dataBR(p.fim)} · comparado com ${dataBR(p.inicioAnterior)} a ${dataBR(p.fimAnterior)} · dados atualizados em ${new Date(pacote.atualizadoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" })}`;
+
+  $("kpis").innerHTML = [
+    kpi("Pessoas no site", fmt.format(ga.usuarios.atual), ga.usuarios),
+    kpi("Visitas", fmt.format(ga.sessoes.atual), ga.sessoes),
+    kpi("Cliques em contato", fmt.format(ga.conversoes.atual), ga.conversoes),
+    kpi("Cliques vindos do Google", fmt.format(gsc.cliques.atual), gsc.cliques),
+    kpi("Aparições no Google", fmt.format(gsc.impressoes.atual), gsc.impressoes),
+    kpi("Posição média no Google", fmt1.format(gsc.posicao.atual), gsc.posicao, true),
+    kpi("Visitas vindas de IAs", fmt.format(ga.iaTotal.atual), ga.iaTotal),
+  ].join("");
+
+  linha($("g-cliques"), gsc.porDia.map((d) => ({ d: d.data, v: d.a })), "Cliques");
+  const tm = gsc.marca.cliques + gsc.semMarca.cliques || 1;
+  $("marca").innerHTML = barras([
+    { nome: "Buscam pelo nome (ABDO, sócios)", valor: gsc.marca.cliques, extra: gsc.marca.impressoes },
+    { nome: "Buscam pelo assunto (ex.: advogado novo hamburgo)", valor: gsc.semMarca.cliques, extra: gsc.semMarca.impressoes },
+  ], (l) => `${fmt.format(l.valor)} cliques`, (l) => `${pct((l.valor / tm) * 100)} · ${fmt.format(l.extra)} aparições`)
+    + `<p class="sub" style="margin-top:12px">Crescer em "buscam pelo assunto" é o sinal de que pessoas que ainda não conhecem o escritório estão chegando.</p>`;
+
+  $("oportunidades").innerHTML = gsc.oportunidades.length ? `<table><thead><tr><th>Busca</th><th class="n">Aparições</th><th class="n">Cliques</th><th class="n">Posição</th></tr></thead><tbody>${gsc.oportunidades.map((o) => `<tr><td>${esc(o.consulta)}</td><td class="n">${fmt.format(o.impressoes)}</td><td class="n">${fmt.format(o.cliques)}</td><td class="n">${fmt1.format(o.posicao)}${o.posicao <= 10 ? " · 1ª pág." : ""}</td></tr>`).join("")}</tbody></table>` : `<p class="vazio">Sem dados no período.</p>`;
+
+  const taxaIA = ga.iaTotal.atual ? ga.ia.reduce((s, l) => s + (l.extra || 0), 0) : 0;
+  $("ia").innerHTML = `<div class="kpi" style="border:0;padding:0 0 12px;box-shadow:none;background:none"><strong>${fmt.format(ga.iaTotal.atual)}</strong>${delta(ga.iaTotal)}<span>${fmt.format(taxaIA)} cliques em contato vieram dessas visitas</span></div>`
+    + barras(ga.ia, (l) => `${fmt.format(l.valor)} visitas`, (l) => `${fmt.format(l.extra || 0)} contatos`);
+
+  const med = pacote.ia || [];
+  $("ia-medicoes").innerHTML = med.length
+    ? `<table><thead><tr><th>Mês</th><th>IA</th><th class="n">Citada em</th></tr></thead><tbody>${med.flatMap((m) => Object.entries(m.citado || {}).map(([ia, n]) => `<tr><td>${esc(m.mes)}</td><td>${esc(ia)}</td><td class="n">${n} de ${m.perguntas} perguntas</td></tr>`)).join("")}</tbody></table>`
+    : `<p class="vazio">A primeira medição (marco zero) está sendo feita em dezembro/2026, antes da publicação dos artigos. A cada mês fazemos as mesmas perguntas ao ChatGPT, Gemini, Perplexity e Google e registramos aqui em quantas a ABDO é citada.</p>`;
+
+  linha($("g-sessoes"), ga.porDia.map((d) => ({ d: d.data, v: d.a })), "Visitas");
+  $("canais").innerHTML = barras(ga.canais.map((c) => ({ ...c, nome: NOMES_CANAL[c.nome] || c.nome })), (l) => fmt.format(l.valor), (l) => `${fmt.format(l.extra || 0)} contatos`);
+  $("paginas").innerHTML = `<table><thead><tr><th>Página</th><th class="n">Visualizações</th></tr></thead><tbody>${ga.paginas.map((l) => `<tr><td>${esc(l.nome)}</td><td class="n">${fmt.format(l.valor)}</td></tr>`).join("")}</tbody></table>`;
+
+  $("rodape").innerHTML = `Fontes: Google Analytics 4 e Google Search Console da ABDO, lidos automaticamente todo dia. O Search Console publica com cerca de 2 dias de atraso e só tem dados a partir de 20/10/2026; o Google Analytics começou a coletar no fim de outubro/2026. Buscas que o Google oculta por privacidade não entram na divisão "nome x assunto". Painel preparado pela LeanX.`;
+}
+
+async function iniciar(senha) {
+  const env = await fetch("dados.json", { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error("sem dados"); return r.json(); });
+  const pacote = await abrir(env, senha);
+  $("trava").hidden = true; $("painel").hidden = false;
+  let dias = new URLSearchParams(location.search).get("dias") || "90";
+  if (!pacote.periodos[dias]) dias = "90";
+  render(pacote, dias);
+  document.querySelectorAll("[data-dias]").forEach((b) => b.addEventListener("click", () => render(pacote, b.dataset.dias)));
+  $("pdf").addEventListener("click", () => window.print());
+}
+
+const daUrl = new URLSearchParams(location.hash.slice(1)).get("k");
+const tentar = (s) => iniciar(s).catch((e) => { if (s) console.error(e); $("trava").hidden = false; $("erro").textContent = s ? "Chave inválida ou dados indisponíveis." : ""; });
+$("form-chave").addEventListener("submit", (e) => { e.preventDefault(); tentar($("chave").value); });
+tentar(daUrl || "");
+</script>
+</body>
+</html>
