@@ -6,7 +6,9 @@
       "perguntas": 20,
       "citado": {
         "ChatGPT": 4,
-        "Google (Visão geral por IA)": 4
+        "Google (Visão geral por IA)": 4,
+        "Gemini": 4,
+        "Perplexity (só 10 perguntas medidas: limite do plano grátis)": 1
       }
     }
   ]
